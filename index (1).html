@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اپ‌یاب</title>
+<meta name="claude:search" content="اپ‌یاب یک صفحهٔ جست‌وجوی برنامه است. نام برنامه را می‌نویسید و آن را در گوگل‌پلی، اپ‌استور و فروشگاه‌های دیگر، از جمله فروشگاه‌های چینی، جست‌وجو می‌کنید. App search across app stores.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef4f3;--card:#fff;--ink:#102a2c;--mute:#526b6d;--sea:#08706f;--on:#fff;--line:#c9dbd9;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1c1e;--card:#14292c;--ink:#e6f2f1;--mute:#9bb8b7;--sea:#4cc3bc;--on:#06201f;--line:#294649}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1c1e;--card:#14292c;--ink:#e6f2f1;--mute:#9bb8b7;--sea:#4cc3bc;--on:#06201f;--line:#294649}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+main{max-width:480px;margin:auto;padding:32px 18px}
+h1{font-size:2.6rem;font-weight:800;margin:0}
+p{color:var(--mute);margin:4px 0 20px}
+input{width:100%;font:inherit;font-size:1.15rem;padding:14px 16px;border:2px solid var(--sea);border-radius:14px;background:var(--card);color:var(--ink)}
+h2{font-size:1rem;margin:26px 0 8px}
+a{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:var(--card);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-weight:600}
+a:first-of-type{border-radius:14px 14px 0 0}
+a:last-of-type{border-radius:0 0 14px 14px;border:0}
+a span{font-size:.85rem;color:var(--on);background:var(--sea);border-radius:20px;padding:2px 14px}
+a[aria-disabled]{opacity:.5}
+a:focus-visible{outline:3px solid var(--sea)}
+button{font:inherit;margin-top:8px;padding:6px 16px;border:0;border-radius:10px;background:var(--sea);color:var(--on)}
+#hist button{background:var(--card);color:var(--ink)}
+#hist{list-style:none;padding:0}
+</style>
+</head>
+<body>
+<main>
+<h1>اپ‌یاب</h1>
+<p>نام برنامه را بنویس، بعد فروشگاه را انتخاب کن.</p>
+<input id="q" type="search" dir="auto" placeholder="مثلاً WhatsApp یا 微信" aria-label="نام برنامه">
+<a id="go" target="_blank" rel="noopener" style="justify-content:center;margin-top:12px;border-radius:14px;border:0;background:var(--sea);color:var(--on)">جست‌وجو</a>
+<div id="list"></div>
+<section style="margin-top:28px">
+<h2>حساب و تاریخچه</h2>
+<div id="out">
+<p>برای اپ‌یاب یک رمز تازه بساز، نه رمز ایمیلت. ایمیل و جست‌وجوهایت ذخیره می‌شوند.</p>
+<input id="em" type="email" dir="ltr" placeholder="ایمیل" autocomplete="email">
+<input id="pw" type="password" dir="ltr" placeholder="رمز، حداقل ۶ حرف" style="margin-top:8px">
+<button id="in">ورود</button> <button id="up">ثبت‌نام</button> <button id="rs">فراموشی رمز</button>
+</div>
+<div id="on" hidden><p id="who"></p><button id="bye">خروج</button><ul id="hist"></ul></div>
+<p id="msg" aria-live="polite"></p>
+</section>
+</main>
+<script>
+const groups=[
+["فروشگاه‌های اصلی",[["گوگل‌پلی","https://play.google.com/store/search?c=apps&q="],["اپ‌استور (آیفون)","https://apps.apple.com/ae/search?term="],["مایکروسافت (ویندوز)","https://apps.microsoft.com/search?query="],["F-Droid (متن‌باز)","https://search.f-droid.org/?q="]]],
+["فروشگاه‌های چینی",[["Huawei AppGallery","https://appgallery.huawei.com/search/"],["Tencent","https://sj.qq.com/search?q="],["Xiaomi","https://app.mi.com/search?keywords="]]]
+];
+const q=document.getElementById('q'),list=document.getElementById('list'),links=[];
+for(const [title,stores] of groups){
+  const h=document.createElement('h2');h.textContent=title;list.append(h);
+  const box=document.createElement('div');list.append(box);
+  for(const [name,url] of stores){
+    const a=document.createElement('a');a.target='_blank';a.rel='noopener';
+    a.append(name);const s=document.createElement('span');s.textContent='جست‌وجو';a.append(s);
+    a.onclick=e=>{if(!q.value.trim()){e.preventDefault();q.focus()}};
+    box.append(a);links.push([a,url]);
+  }
+}
+function update(){
+  const v=q.value.trim();
+  for(const [a,url] of links){
+    a.href=url+encodeURIComponent(v);
+    v?a.removeAttribute('aria-disabled'):a.setAttribute('aria-disabled','true');
+  }
+}
+const go=document.getElementById('go');
+const ua=navigator.userAgent;
+links.push([go,/iPhone|iPad/.test(ua)?groups[0][1][1][1]:groups[0][1][0][1]]);
+go.onclick=e=>{if(!q.value.trim()){e.preventDefault();q.focus()}};
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&q.value.trim())go.click()});
+q.addEventListener('input',update);update();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAsfsDeb_R_fHYqN1XEr7eNkSXJMyyiVv0",authDomain:"appyab.firebaseapp.com",projectId:"appyab",storageBucket:"appyab.firebasestorage.app",messagingSenderId:"738210533539",appId:"1:738210533539:web:e21720051d4e8569c9af16"});
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t,fail=e=>say(T[11]+' '+e.code);
+const hist=()=>db.collection('users').doc(auth.currentUser.uid).collection('history');
+let stop;
+$('in').onclick=()=>auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(fail);
+$('up').onclick=()=>auth.createUserWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(fail);
+$('rs').onclick=()=>auth.sendPasswordResetEmail($('em').value.trim()).then(()=>say(T[10])).catch(fail);
+$('bye').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  if(stop)stop();
+  $('out').hidden=!!u;$('on').hidden=!u;$('hist').textContent='';$('pw').value='';say('');
+  if(!u)return;
+  $('who').textContent=u.email;
+  stop=hist().orderBy('t','desc').limit(20).onSnapshot(snap=>{
+    $('hist').textContent='';
+    snap.forEach(d=>{
+      const li=document.createElement('li'),b=document.createElement('button');
+      b.textContent=d.data().q;
+      b.onclick=()=>{q.value=d.data().q;update();q.focus()};
+      li.append(b);$('hist').append(li);
+    });
+  },fail);
+});
+let last='';
+function save(){
+  const v=q.value.trim().slice(0,100),u=auth.currentUser;
+  if(!v||!u||u.uid+v===last)return;
+  last=u.uid+v;
+  hist().add({q:v,t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fail);
+}
+for(const [a] of links)a.addEventListener('click',save);
+</script>
+<script>
+// name, intro, placeholder, search, main, chinese, account, note, email|password, login|signup|forgot|logout, sent, failed
+const L={
+fa:["فارسی","نام برنامه را بنویس، بعد فروشگاه را انتخاب کن.","نام برنامه","جست‌وجو","فروشگاه‌های اصلی","فروشگاه‌های چینی","حساب و تاریخچه","رمز تازه بساز، نه رمز ایمیلت. ایمیل و جست‌وجوها ذخیره می‌شوند.","ایمیل|رمز (حداقل ۶ حرف)","ورود|ثبت‌نام|فراموشی رمز|خروج","ایمیل بازیابی فرستاده شد.","انجام نشد:"],
+en:["English","Type an app name, then pick a store.","App name","Search","Main stores","Chinese stores","Account and history","Create a new password, not your email password. Your email and searches are saved.","Email|Password (6+ characters)","Log in|Sign up|Forgot password|Log out","Reset email sent.","Failed:"],
+ar:["العربية","اكتب اسم التطبيق ثم اختر المتجر.","اسم التطبيق","بحث","المتاجر الرئيسية","المتاجر الصينية","الحساب والسجل","أنشئ كلمة مرور جديدة، ليست كلمة مرور بريدك. يُحفظ بريدك وعمليات البحث.","البريد الإلكتروني|كلمة المرور (6 أحرف على الأقل)","دخول|تسجيل|نسيت كلمة المرور|خروج","أُرسل بريد الاستعادة.","فشل:"],
+ur:["اردو","ایپ کا نام لکھیں، پھر اسٹور منتخب کریں۔","ایپ کا نام","تلاش","اہم اسٹور","چینی اسٹور","اکاؤنٹ اور ہسٹری","نیا پاس ورڈ بنائیں، ای میل والا نہیں۔ ای میل اور تلاشیں محفوظ ہوتی ہیں۔","ای میل|پاس ورڈ (کم از کم 6 حروف)","لاگ ان|سائن اپ|پاس ورڈ بھول گئے|لاگ آؤٹ","بحالی ای میل بھیج دی گئی۔","ناکام:"],
+hi:["हिन्दी","ऐप का नाम लिखें, फिर स्टोर चुनें।","ऐप का नाम","खोजें","मुख्य स्टोर","चीनी स्टोर","खाता और इतिहास","नया पासवर्ड बनाएँ, ईमेल वाला नहीं। आपका ईमेल और खोजें सहेजी जाती हैं।","ईमेल|पासवर्ड (कम से कम 6 अक्षर)","लॉग इन|साइन अप|पासवर्ड भूल गए|लॉग आउट","रीसेट ईमेल भेजा गया।","विफल:"],
+zh:["中文","输入应用名称，然后选择商店。","应用名称","搜索","主要商店","中国商店","账户与历史","请设置新密码，不要使用邮箱密码。邮箱和搜索记录会被保存。","邮箱|密码（至少6位）","登录|注册|忘记密码|退出","重置邮件已发送。","失败："],
+ru:["Русский","Введите название приложения и выберите магазин.","Название приложения","Найти","Основные магазины","Китайские магазины","Аккаунт и история","Придумайте новый пароль, не от почты. Почта и запросы сохраняются.","Эл. почта|Пароль (от 6 символов)","Войти|Регистрация|Забыли пароль|Выйти","Письмо отправлено.","Ошибка:"],
+fr:["Français","Saisissez le nom d’une application, puis choisissez une boutique.","Nom de l’application","Rechercher","Boutiques principales","Boutiques chinoises","Compte et historique","Créez un nouveau mot de passe, différent de celui de votre e-mail. Votre e-mail et vos recherches sont enregistrés.","E-mail|Mot de passe (6 caractères min.)","Connexion|Inscription|Mot de passe oublié|Déconnexion","E-mail envoyé.","Échec :"],
+es:["Español","Escribe el nombre de una app y elige una tienda.","Nombre de la app","Buscar","Tiendas principales","Tiendas chinas","Cuenta e historial","Crea una contraseña nueva, no la de tu correo. Se guardan tu correo y tus búsquedas.","Correo|Contraseña (mín. 6)","Entrar|Registrarse|Olvidé la contraseña|Salir","Correo enviado.","Error:"],
+tl:["Filipino","I-type ang pangalan ng app, tapos pumili ng store.","Pangalan ng app","Maghanap","Pangunahing store","Mga Chinese store","Account at history","Gumawa ng bagong password, hindi ang password ng email mo. Nase-save ang email at mga hinanap mo.","Email|Password (6 o higit pa)","Mag-log in|Mag-sign up|Nakalimutan ang password|Mag-log out","Naipadala na ang reset email.","Hindi nagawa:"],
+tr:["Türkçe","Uygulama adını yazın, sonra mağaza seçin.","Uygulama adı","Ara","Ana mağazalar","Çin mağazaları","Hesap ve geçmiş","E-posta şifreniz olmayan yeni bir şifre oluşturun. E-postanız ve aramalarınız kaydedilir.","E-posta|Şifre (en az 6)","Giriş|Kaydol|Şifremi unuttum|Çıkış","E-posta gönderildi.","Başarısız:"]
+};
+var T;
+const sel=document.createElement('select');
+sel.setAttribute('aria-label','Language');
+for(const k in L)sel.add(new Option(L[k][0],k));
+document.querySelector('main').prepend(sel);
+const names=["Google Play","App Store (iPhone)","Microsoft (Windows)","F-Droid"];
+links.slice(1,5).forEach(([a],i)=>a.firstChild.textContent=names[i]);
+function lang(k){
+  T=L[k];sel.value=k;
+  const d=document.documentElement;d.lang=k;d.dir=['fa','ar','ur'].includes(k)?'rtl':'ltr';
+  const set=(e,t)=>document.querySelector(e).textContent=t;
+  set('h1',['fa','ar','ur'].includes(k)?'اپ‌یاب':'AppYab');
+  set('main>p',T[1]);q.placeholder=T[2];q.setAttribute('aria-label',T[2]);
+  go.textContent=T[3];document.querySelectorAll('#list span').forEach(e=>e.textContent=T[3]);
+  const h=document.querySelectorAll('#list h2');h[0].textContent=T[4];h[1].textContent=T[5];
+  set('section h2',T[6]);set('#out p',T[7]);
+  const [em,pw]=T[8].split('|');$('em').placeholder=em;$('pw').placeholder=pw;
+  T[9].split('|').forEach((t,i)=>$(['in','up','rs','bye'][i]).textContent=t);
+}
+sel.onchange=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}lang(sel.value)};
+let k;try{k=localStorage.getItem('lang')}catch(e){}
+if(!L[k])k=navigator.language.split('-')[0];if(k==='fil')k='tl';
+lang(L[k]?k:'en');
+</script>
+</body>
+</html>
